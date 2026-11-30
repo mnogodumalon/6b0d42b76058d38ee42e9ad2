@@ -1,0 +1,35 @@
+{
+  "pages": {
+    "en": {
+      "Abhaken": "Mark as done",
+      "Abreise": "Departure",
+      "Abreisen (7 Tage)": "Departures (7 days)",
+      "Abreisen der nächsten Tage": "Upcoming departures",
+      "Alle Reinigungen erledigt.": "All cleanings done.",
+      "Anreise": "Arrival",
+      "Anreisen & Abreisen": "Arrivals & departures",
+      "Anreisen (7 Tage)": "Arrivals (7 days)",
+      "Anreisen der nächsten Tage": "Upcoming arrivals",
+      "Anzahlung fehlt": "Deposit missing",
+      "Buchung annehmen": "Accept booking",
+      "Buchung bestätigen": "Confirm booking",
+      "Heute reisen {0} an — {1} reist ab.": "Today {0} arrive — {1} departing.",
+      "Heute reist {0} ab.": "Today {0} departs.",
+      "Heute reist {0} an.": "Today {0} arrives.",
+      "Jetzt bestätigen": "Confirm now",
+      "Keine Anreisen in den nächsten Tagen — {0} im Haus.": "No arrivals in the next few days — {0} in house.",
+      "Keine Anreisen oder Abreisen in den nächsten 7 Tagen.": "No arrivals or departures in the next 7 days.",
+      "Nächste Anreise: {0} ({1}) am {2}.": "Next arrival: {0} ({1}) on {2}.",
+      "Offen": "Open",
+      "Offene Reinigungen": "Open cleanings",
+      "Ohne Anzahlung": "No deposit",
+      "Prüfen": "Review",
+      "Reinigung abhaken": "Mark cleaning as done",
+      "Reinigung einplanen": "Schedule cleaning",
+      "warten auf Bestätigung — als Erste {0} ({1}, Anreise {2}).": "awaiting confirmation — first {0} ({1}, arrival {2}).",
+      "wartet auf Bestätigung — {0}, Anreise {1}.": "awaiting confirmation — {0}, arrival {1}.",
+      "Überfällig": "Overdue"
+    }
+  },
+  "v": 1
+}

@@ -1,0 +1,1045 @@
+# Scaffold key file contents — part 1/2.
+Same rule as .scaffold_context: these files are pre-generated; never Read the source files themselves.
+
+## src/types/app.ts
+```
+import { lookupLabel } from '@/i18n';
+
+// AUTOMATICALLY GENERATED TYPES - DO NOT EDIT
+
+export type LookupValue = { key: string; label: string };
+/** A raw record URL (applookup reference). NEVER render this directly
+ *  in JSX — it is a URL, not a display value. Show the enriched `*Name`
+ *  field or resolve it via the entity map instead. Assignable to/from
+ *  string everywhere; the `& {}` keeps the alias NAME visible in tsc
+ *  error messages (a plain primitive alias gets normalized away). */
+export type RecordUrl = string & {};
+export type GeoLocation = { lat: number; long: number; info?: string };
+/** A geo value as the REST API takes it on WRITE: `info` is required there
+ *  (400 illegal_field_value "must contain the key 'info'" without it). A point
+ *  nobody named — the device's position, a map click — is named by its
+ *  coordinates. Every write path calls this (service, public client); anything
+ *  that is not a point passes through untouched. */
+export function geoForWire(v: unknown): unknown {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return v;
+  const g = v as { lat?: unknown; long?: unknown; info?: unknown };
+  if (typeof g.lat !== 'number' || typeof g.long !== 'number') return v;
+  if (typeof g.info === 'string' && g.info.trim()) return v;
+  return { ...g, info: `${g.lat.toFixed(5)}, ${g.long.toFixed(5)}` };
+}
+
+export type AttachmentType = 'file' | 'note' | 'url' | 'json';
+export interface Attachment {
+  id: string;
+  type: AttachmentType;
+  label: string | null;
+  value: string | null;
+  active: boolean;
+  createdat?: string | null;
+  updatedat?: string | null;
+}
+
+export interface AttachmentInput {
+  type: AttachmentType;
+  label?: string;
+  value: string;
+  active?: boolean;
+}
+
+export interface Mitarbeiter {
+  record_id: string;
+  /** The API field. */
+  created_at: string;
+  updated_at: string | null;
+  /** Alias of created_at, filled by the read helpers. The API sends
+   *  snake_case only — reading `createdat` off a raw record yields
+   *  undefined, which type-checks and then crashes at runtime. */
+  createdat: string;
+  updatedat: string | null;
+  fields: {
+    vorname?: string;
+    nachname?: string;
+    rolle?: LookupValue;
+    telefon?: string;
+    email?: string;
+    status?: LookupValue;
+  };
+}
+
+export interface Wohnungen {
+  record_id: string;
+  /** The API field. */
+  created_at: string;
+  updated_at: string | null;
+  /** Alias of created_at, filled by the read helpers. The API sends
+   *  snake_case only — reading `createdat` off a raw record yields
+   *  undefined, which type-checks and then crashes at runtime. */
+  createdat: string;
+  updatedat: string | null;
+  fields: {
+    name?: string;
+    beschreibung?: string;
+    stockwerk?: number;
+    schlafplaetze?: number;
+    quadratmeter?: number;
+    grundpreis_nacht?: number;
+    endreinigung_preis?: number;
+    ausstattung?: LookupValue[];
+    foto?: string;
+    status?: LookupValue;
+  };
+}
+
+export interface Gaeste {
+  record_id: string;
+  /** The API field. */
+  created_at: string;
+  updated_at: string | null;
+  /** Alias of created_at, filled by the read helpers. The API sends
+   *  snake_case only — reading `createdat` off a raw record yields
+   *  undefined, which type-checks and then crashes at runtime. */
+  createdat: string;
+  updatedat: string | null;
+  fields: {
+    vorname?: string;
+    nachname?: string;
+    email?: string;
+    telefon?: string;
+    strasse?: string;
+    hausnummer?: string;
+    plz?: string;
+    ort?: string;
+    land?: string;
+    notizen?: string;
+  };
+}
+
+export interface Buchungen {
+  record_id: string;
+  /** The API field. */
+  created_at: string;
+  updated_at: string | null;
+  /** Alias of created_at, filled by the read helpers. The API sends
+   *  snake_case only — reading `createdat` off a raw record yields
+   *  undefined, which type-checks and then crashes at runtime. */
+  createdat: string;
+  updatedat: string | null;
+  fields: {
+    buchungsnummer?: string;
+    wohnung?: RecordUrl; // applookup -> URL zu 'Wohnungen' Record
+    gast?: RecordUrl; // applookup -> URL zu 'Gaeste' Record
+    anreise?: string; // Format: YYYY-MM-DD oder ISO String
+    abreise?: string; // Format: YYYY-MM-DD oder ISO String
+    anzahl_personen?: number;
+    status?: LookupValue;
+    gesamtpreis?: number;
+    anzahlung_erhalten?: boolean;
+    notizen?: string;
+  };
+}
+
+export interface Reinigungen {
+  record_id: string;
+  /** The API field. */
+  created_at: string;
+  updated_at: string | null;
+  /** Alias of created_at, filled by the read helpers. The API sends
+   *  snake_case only — reading `createdat` off a raw record yields
+   *  undefined, which type-checks and then crashes at runtime. */
+  createdat: string;
+  updatedat: string | null;
+  fields: {
+    wohnung?: RecordUrl; // applookup -> URL zu 'Wohnungen' Record
+    buchung?: RecordUrl; // applookup -> URL zu 'Buchungen' Record
+    datum?: string; // Format: YYYY-MM-DD oder ISO String
+    reinigungskraft?: RecordUrl; // applookup -> URL zu 'Mitarbeiter' Record
+    status?: LookupValue;
+    bemerkungen?: string;
+  };
+}
+
+export const APP_IDS = {
+  MITARBEITER: '6b0d429c19a4d0bc492698f2',
+  WOHNUNGEN: '6b0d42a14818c269f2ffe47c',
+  GAESTE: '6b0d42a2accb812ea40fe891',
+  BUCHUNGEN: '6b0d42a249e8febcd86ee878',
+  REINIGUNGEN: '6b0d42a327e2d16d6a75c338',
+} as const;
+
+
+export const LOOKUP_OPTIONS: Record<string, Record<string, {key: string, label: string}[]>> = {
+  'mitarbeiter': {
+    rolle: [{ key: "vermietung", get label() { return lookupLabel('mitarbeiter', 'rolle', "vermietung") ?? "Vermietung"; } }, { key: "reinigung", get label() { return lookupLabel('mitarbeiter', 'rolle', "reinigung") ?? "Reinigung"; } }],
+    status: [{ key: "aktiv", get label() { return lookupLabel('mitarbeiter', 'status', "aktiv") ?? "Aktiv"; } }, { key: "inaktiv", get label() { return lookupLabel('mitarbeiter', 'status', "inaktiv") ?? "Inaktiv"; } }],
+  },
+  'wohnungen': {
+    ausstattung: [{ key: "balkon", get label() { return lookupLabel('wohnungen', 'ausstattung', "balkon") ?? "Balkon"; } }, { key: "seeblick", get label() { return lookupLabel('wohnungen', 'ausstattung', "seeblick") ?? "Seeblick"; } }, { key: "kueche", get label() { return lookupLabel('wohnungen', 'ausstattung', "kueche") ?? "Küche"; } }, { key: "wlan", get label() { return lookupLabel('wohnungen', 'ausstattung', "wlan") ?? "WLAN"; } }, { key: "parkplatz", get label() { return lookupLabel('wohnungen', 'ausstattung', "parkplatz") ?? "Parkplatz"; } }, { key: "haustiere_erlaubt", get label() { return lookupLabel('wohnungen', 'ausstattung', "haustiere_erlaubt") ?? "Haustiere erlaubt"; } }],
+    status: [{ key: "verfuegbar", get label() { return lookupLabel('wohnungen', 'status', "verfuegbar") ?? "Verfügbar"; } }, { key: "gesperrt", get label() { return lookupLabel('wohnungen', 'status', "gesperrt") ?? "Gesperrt"; } }],
+  },
+  'buchungen': {
+    status: [{ key: "anfrage", get label() { return lookupLabel('buchungen', 'status', "anfrage") ?? "Anfrage"; } }, { key: "bestaetigt", get label() { return lookupLabel('buchungen', 'status', "bestaetigt") ?? "Bestätigt"; } }, { key: "eingecheckt", get label() { return lookupLabel('buchungen', 'status', "eingecheckt") ?? "Eingecheckt"; } }, { key: "ausgecheckt", get label() { return lookupLabel('buchungen', 'status', "ausgecheckt") ?? "Ausgecheckt"; } }, { key: "storniert", get label() { return lookupLabel('buchungen', 'status', "storniert") ?? "Storniert"; } }],
+  },
+  'reinigungen': {
+    status: [{ key: "offen", get label() { return lookupLabel('reinigungen', 'status', "offen") ?? "Offen"; } }, { key: "erledigt", get label() { return lookupLabel('reinigungen', 'status', "erledigt") ?? "Erledigt"; } }],
+  },
+};
+
+// Optimistic LookupValue writes: never re-type a label — resolve the schema
+// option instead (its label is a locale-aware getter; falls back to the key).
+// WRONG: status: { key: 'offen', label: 'Offen' }   (frozen in one language)
+// RIGHT: status: lookupOption('<appKey>', 'status', 'offen')
+export function lookupOption(app: string, field: string, key: string): LookupValue {
+  return LOOKUP_OPTIONS[app]?.[field]?.find(o => o.key === key) ?? { key, label: key };
+}
+
+export const FIELD_TYPES: Record<string, Record<string, string>> = {
+  'mitarbeiter': {
+    'vorname': 'string/text',
+    'nachname': 'string/text',
+    'rolle': 'lookup/radio',
+    'telefon': 'string/tel',
+    'email': 'string/email',
+    'status': 'lookup/radio',
+  },
+  'wohnungen': {
+    'name': 'string/text',
+    'beschreibung': 'string/textarea',
+    'stockwerk': 'number',
+    'schlafplaetze': 'number',
+    'quadratmeter': 'number',
+    'grundpreis_nacht': 'number',
+    'endreinigung_preis': 'number',
+    'ausstattung': 'multiplelookup/checkbox',
+    'foto': 'file',
+    'status': 'lookup/radio',
+  },
+  'gaeste': {
+    'vorname': 'string/text',
+    'nachname': 'string/text',
+    'email': 'string/email',
+    'telefon': 'string/tel',
+    'strasse': 'string/text',
+    'hausnummer': 'string/text',
+    'plz': 'string/text',
+    'ort': 'string/text',
+    'land': 'string/text',
+    'notizen': 'string/textarea',
+  },
+  'buchungen': {
+    'buchungsnummer': 'string/text',
+    'wohnung': 'applookup/select',
+    'gast': 'applookup/select',
+    'anreise': 'date/date',
+    'abreise': 'date/date',
+    'anzahl_personen': 'number',
+    'status': 'lookup/select',
+    'gesamtpreis': 'number',
+    'anzahlung_erhalten': 'bool',
+    'notizen': 'string/textarea',
+  },
+  'reinigungen': {
+    'wohnung': 'applookup/select',
+    'buchung': 'applookup/select',
+    'datum': 'date/date',
+    'reinigungskraft': 'applookup/select',
+    'status': 'lookup/radio',
+    'bemerkungen': 'string/textarea',
+  },
+};
+
+export const HUB_TOPOLOGY: Record<string, { field: string; entity: string }[]> = {
+};
+
+type StripLookup<T> = {
+  [K in keyof T]: T[K] extends LookupValue | undefined ? string | LookupValue | undefined
+    : T[K] extends LookupValue[] | undefined ? string[] | LookupValue[] | undefined
+    : T[K];
+};
+
+// Helper Types for creating new records (lookup fields as plain strings for API)
+export type CreateMitarbeiter = StripLookup<Mitarbeiter['fields']>;
+export type CreateWohnungen = StripLookup<Wohnungen['fields']>;
+export type CreateGaeste = StripLookup<Gaeste['fields']>;
+export type CreateBuchungen = StripLookup<Buchungen['fields']>;
+export type CreateReinigungen = StripLookup<Reinigungen['fields']>;
+```
+
+## src/services/livingAppsService.ts
+```
+// AUTOMATICALLY GENERATED SERVICE
+import { APP_IDS, LOOKUP_OPTIONS, FIELD_TYPES, geoForWire } from '@/types/app';
+import { ensureUploadableImage } from '@/lib/ai';
+import { REST_URL, restFetch } from '@/lib/origin';
+import { reportFailedWrite } from '@/lib/sentry';
+import type { Mitarbeiter, Wohnungen, Gaeste, Buchungen, Reinigungen, CreateMitarbeiter, CreateWohnungen, CreateGaeste, CreateBuchungen, CreateReinigungen } from '@/types/app';
+
+// Base Configuration — the host is a RUNTIME fact (lib/origin.ts):
+// a bundle copied to another LA instance must talk to THAT instance.
+const API_BASE_URL = REST_URL;
+
+// --- HELPER FUNCTIONS ---
+export function extractRecordId(url: unknown): string | null {
+  if (!url) return null;
+  if (typeof url !== 'string') return null;
+  const match = url.match(/([a-f0-9]{24})$/i);
+  return match ? match[1] : null;
+}
+
+// multipleapplookup form-state is Array<URL>. The MultiCombobox picker
+// works on record-ids; this helper maps a raw form value (which may be
+// undefined, null, a single URL string from a legacy single-Combobox
+// render, or the expected URL array) to a clean string[] of ids.
+export function extractRecordIds(urls: unknown): string[] {
+  if (!urls) return [];
+  const arr = Array.isArray(urls) ? urls : [urls];
+  const out: string[] = [];
+  for (const u of arr) {
+    const id = extractRecordId(u);
+    if (id) out.push(id);
+  }
+  return out;
+}
+
+export function createRecordUrl(appId: string, recordId: string): string {
+  return `${API_BASE_URL}/apps/${appId}/records/${recordId}`;
+}
+
+export class LivingAppsApiError extends Error {
+  status: number;
+  type?: string;
+  /** Stable error type identifier — the last path segment of `type`
+   *  (v1: `…/rest/v1/docs/errors/<id>`, e.g. `no_app_permission`). */
+  code?: string;
+  control_identifier?: string;
+  control_type?: string;
+  field_type?: string;
+  detail?: string;
+  constructor(message: string, status: number, raw?: Record<string, unknown>) {
+    super(message);
+    this.name = 'LivingAppsApiError';
+    this.status = status;
+    if (raw) {
+      this.type = typeof raw.type === 'string' ? raw.type : undefined;
+      this.code = this.type ? this.type.replace(/\/+$/, '').split('/').pop() : undefined;
+      this.control_identifier = typeof raw.control_identifier === 'string' ? raw.control_identifier : undefined;
+      this.control_type = typeof raw.control_type === 'string' ? raw.control_type : undefined;
+      this.field_type = typeof raw.field_type === 'string' ? raw.field_type : undefined;
+      this.detail = typeof raw.detail === 'string' ? raw.detail : undefined;
+    }
+  }
+}
+
+async function parseErrorBody(response: Response): Promise<{ message: string; raw?: Record<string, unknown> }> {
+  const text = await response.text();
+  if (!text) return { message: `HTTP ${response.status}` };
+  try {
+    const raw = JSON.parse(text);
+    if (raw && typeof raw === 'object') {
+      const obj = raw as Record<string, unknown>;
+      const message = typeof obj.detail === 'string' ? obj.detail
+        : typeof obj.title === 'string' ? obj.title
+        : text;
+      return { message, raw: obj };
+    }
+  } catch { /* fall through to text */ }
+  return { message: text };
+}
+
+export interface CallApiOptions {
+  /** Skip errorbus dispatch for expected failures (e.g. optional-param 404s). */
+  silent?: boolean;
+  /** Abort the request (a keystroke replacing the previous search). */
+  signal?: AbortSignal;
+}
+
+/** Query options of GET /apps/{id}/records — filter/orderby are vSQL (see the journey layer's
+ *  buildSearchFilter; never concatenate user input into them yourself). */
+export interface RecordQuery {
+  filter?: string;
+  orderby?: string[];
+  limit?: number;
+  offset?: number;
+  /** Field projection (`field=` repeated). The record's `fields` then holds ONLY these keys. */
+  fields?: string[];
+  signal?: AbortSignal;
+  /** A read a display surface repeats (polling, a live board): a network failure
+ *  is no toast — the surface keeps its last state and says it is stale (S-9). */
+  silent?: boolean;
+}
+// URLSearchParams encodes spaces as `+` — the API accepts it (verified live
+// 2026-09-02: orderby=r.v_nachname+asc → 200, sorted; filter with + → 200).
+export function recordQueryString(q: RecordQuery): string {
+  const p = new URLSearchParams();
+  if (q.filter) p.set('filter', q.filter);
+  for (const o of q.orderby ?? []) p.append('orderby', o);
+  for (const f of q.fields ?? []) p.append('field', f);
+  if (q.limit !== undefined) p.set('limit', String(Math.max(1, Math.floor(q.limit))));
+  if (q.offset !== undefined) p.set('offset', String(Math.max(0, Math.floor(q.offset))));
+  const s = p.toString();
+  return s ? `?${s}` : '';
+}
+/** `[[n]]` from aggregate_records?value=count() -> n; `[]` -> 0; anything else -> 0 (never NaN). */
+export function parseAggregateCount(data: unknown): number {
+  if (!Array.isArray(data)) return 0;
+  if (data.length === 0) return 0;
+  const first = data[0];
+  const n = Array.isArray(first) ? Number(first[0]) : Number(first);
+  return Number.isFinite(n) ? n : 0;
+}
+
+/** What the create and update helpers resolve to. Same `record_id`
+ *  the read helpers expose, so the whole family behaves alike — the
+ *  raw REST answer only
+ *  carries `id`, and code that guessed (e.g. Object.keys(res)[0]) built
+ *  `/records/id` and got a 400 on the next write. */
+export interface MutationResult {
+  record_id: string;
+  id: string;
+  fields: Record<string, any>;
+  [key: string]: any;
+}
+
+/** The entity (APP_IDS key, lower case) a REST endpoint writes to — for the
+ *  failed-write report, which names the entity, never the record. */
+function entityOfEndpoint(endpoint: string): string | undefined {
+  const m = /\/apps\/([a-f0-9]{24})/.exec(endpoint);
+  if (!m) return undefined;
+  return (Object.keys(APP_IDS) as (keyof typeof APP_IDS)[]).find(k => APP_IDS[k] === m[1])?.toLowerCase();
+}
+
+async function callApi(method: string, endpoint: string, data?: any, options?: CallApiOptions) {
+  const silent = options?.silent === true;
+  let response: Response;
+  try {
+    response = await restFetch(`${API_BASE_URL}${endpoint}`, {
+      method,
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',  // Nutze Session Cookies für Auth
+      signal: options?.signal,
+      body: data ? JSON.stringify(data) : undefined
+    });
+  } catch (netErr) {
+    // A search the user typed past is cancelled, not broken — it must not
+    // raise an error toast on its way out.
+    if (netErr instanceof Error && netErr.name === 'AbortError') throw netErr;
+    const message = netErr instanceof Error ? netErr.message : String(netErr);
+    if (!silent) {
+      window.dispatchEvent(new CustomEvent('errorbus:emit', { detail: {
+        source: 'network', message, status: 0,
+      } }));
+    }
+    if (method !== 'GET') reportFailedWrite({ method, status: 0, entity: entityOfEndpoint(endpoint) });
+    throw netErr;
+  }
+  if (!response.ok) {
+    // 401 = not signed in → the login screen, never the errorbus (repair can't fix auth).
+    // 403 = signed in, but this list is not theirs to read or write: a notice,
+    // the page stays (05.10.2026 — it used to say „not logged in“ and blank everything).
+    const isAuthError = response.status === 401;
+    if (isAuthError) window.dispatchEvent(new Event('auth-error'));
+    const { message, raw } = await parseErrorBody(response);
+    const err = new LivingAppsApiError(message, response.status, raw);
+    if (!silent && !isAuthError) {
+      window.dispatchEvent(new CustomEvent('errorbus:emit', { detail: {
+        source: 'api',
+        status: err.status,
+        type: err.type,
+        control_identifier: err.control_identifier,
+        control_type: err.control_type,
+        field_type: err.field_type,
+        detail: err.detail,
+        message: err.message,
+      } }));
+    }
+    // A refused write goes to Sentry as well as to the toast: the user sees it,
+    // now we do too (27.10.2026 — not one failed save had ever reached Sentry).
+    if (method !== 'GET') {
+      reportFailedWrite({ method, status: err.status, code: err.code, field: err.control_identifier, entity: entityOfEndpoint(endpoint) });
+    }
+    throw err;
+  }
+  // DELETE returns often empty body or simple status
+  if (method === 'DELETE') return true;
+  return response.json();
+}
+
+/** Upload a file to LivingApps. Returns the file URL for use in record fields. */
+export async function uploadFile(file: File | Blob, filename?: string): Promise<string> {
+  // HEIC/HEIF (iPhone photos) crash the server-side image decoder (500).
+  // Convert to JPEG in the browser BEFORE upload — every upload path routes
+  // through here, so this one guard covers form fields AND attachments.
+  if (file instanceof File) file = await ensureUploadableImage(file);
+  const formData = new FormData();
+  formData.append('file', file, filename ?? (file instanceof File ? file.name : 'upload'));
+  const res = await restFetch(`${API_BASE_URL}/files`, {
+    method: 'POST',
+    credentials: 'include',
+    body: formData,
+  });
+  if (!res.ok) {
+    if (res.status === 401) window.dispatchEvent(new Event('auth-error'));
+    else if (res.status === 403) window.dispatchEvent(new CustomEvent('errorbus:emit', { detail: {
+      source: 'api', status: 403, message: 'File upload failed: 403',
+    } }));
+    throw new Error(`File upload failed: ${res.status}`);
+  }
+  const data = await res.json();
+  return data.url;
+}
+
+// --- ATTACHMENT API ---
+// Record-attachments: file/note/url/json blobs attached to a single record.
+// `getAttachments` returns a dict keyed by attachment id; we flatten to an array.
+export async function getRecordAttachments(appId: string, recordId: string) {
+  const data = await callApi('GET', `/apps/${appId}/records/${recordId}/attachments`, undefined, { silent: true }).catch(() => ({}));
+  if (!data || typeof data !== 'object') return [] as import('@/types/app').Attachment[];
+  return Object.entries(data).map(([id, att]) => ({ id, ...(att as Record<string, unknown>) })) as import('@/types/app').Attachment[];
+}
+
+export async function createRecordAttachment(appId: string, recordId: string, input: import('@/types/app').AttachmentInput) {
+  return callApi('POST', `/apps/${appId}/records/${recordId}/attachments`, input) as Promise<import('@/types/app').Attachment>;
+}
+
+export async function updateRecordAttachment(appId: string, recordId: string, attachmentId: string, input: Partial<import('@/types/app').AttachmentInput>) {
+  return callApi('PATCH', `/apps/${appId}/records/${recordId}/attachments/${attachmentId}`, input) as Promise<import('@/types/app').Attachment>;
+}
+
+export async function deleteRecordAttachment(appId: string, recordId: string, attachmentId: string) {
+  return callApi('DELETE', `/apps/${appId}/records/${recordId}/attachments/${attachmentId}`);
+}
+
+function enrichLookupFields<T extends { fields: Record<string, unknown> }>(
+  records: T[], entityKey: string
+): T[] {
+  const opts = LOOKUP_OPTIONS[entityKey];
+  if (!opts) return records;
+  return records.map(r => {
+    const fields = { ...r.fields };
+    for (const [fieldKey, options] of Object.entries(opts)) {
+      const val = fields[fieldKey];
+      if (typeof val === 'string') {
+        const m = options.find(o => o.key === val);
+        fields[fieldKey] = m ?? { key: val, label: val };
+      } else if (Array.isArray(val)) {
+        fields[fieldKey] = val.map(v => {
+          if (typeof v === 'string') {
+            const m = options.find(o => o.key === v);
+            return m ?? { key: v, label: v };
+          }
+          return v;
+        });
+      }
+    }
+    return { ...r, fields } as T;
+  });
+}
+
+/** A textarea that HOLDS A LIST but was typed on one line.
+ *
+ *  Rendering such a field as tiles/bullets is the natural thing to do, and
+ *  the natural way to write it is `value.split('\n')` — one item per line
+ *  is the convention every form implies. Owners type differently though:
+ *  a live landing page collapsed five services into ONE tile because the
+ *  record held 'Tagesbetreuung, Übernachtung, …' without a single line
+ *  break. Normalizing HERE makes that natural split correct whatever was
+ *  typed, instead of asking every page to re-derive the heuristic.
+ *
+ *  Deliberately conservative — prose must survive untouched:
+ *    · already has line breaks  → left alone (the author's own structure)
+ *    · ; • · |                  → unambiguous separators, 2 parts suffice
+ *    · commas                   → only with 3+ parts that all read like
+ *                                 labels: short, at most four words, no
+ *                                 sentence punctuation. A prose clause like
+ *                                 "Katzen und Kleintiere aller Rassen" is
+ *                                 short enough but not wordy-short.
+ *  Anything else stays as it is, so a wrong guess degrades to today's
+ *  behaviour (one item), never to mangled prose. */
+const LIST_LABEL_MAX = 40;
+const LIST_LABEL_MAX_WORDS = 4;
+function listTextToLines(text: string): string {
+  if (!text || /\r?\n/.test(text)) return text;
+  const bulleted = text.split(/\s*[;•·|]\s*/).map(s => s.trim()).filter(Boolean);
+  if (bulleted.length >= 2) return bulleted.join('\n');
+  const parts = text.split(/\s*,\s*/).map(s => s.trim()).filter(Boolean);
+  const looksLikeLabels = parts.length >= 3 && parts.every(p =>
+    p.length <= LIST_LABEL_MAX
+    && p.split(/\s+/).length <= LIST_LABEL_MAX_WORDS
+    && !/[.!?:]$/.test(p));
+  return looksLikeLabels ? parts.join('\n') : text;
+}
+
+function normalizeListTextareas<T extends { fields: Record<string, unknown> }>(
+  records: T[], entityKey: string
+): T[] {
+  const types = FIELD_TYPES[entityKey];
+  if (!types) return records;
+  const areas = Object.keys(types).filter(k => types[k] === 'string/textarea');
+  if (areas.length === 0) return records;
+  return records.map(r => {
+    let touched = false;
+    const fields = { ...r.fields };
+    for (const key of areas) {
+      const val = fields[key];
+      if (typeof val !== 'string') continue;
+      const next = listTextToLines(val);
+      if (next !== val) { fields[key] = next; touched = true; }
+    }
+    return touched ? ({ ...r, fields } as T) : r;
+  });
+}
+
+/** The one post-processing step every READ goes through: lookup objects
+ *  attached, list-ish textareas line-broken. Read helpers call this, not
+ *  the individual passes. */
+function hydrateRecords<T extends { fields: Record<string, unknown> }>(
+  records: T[], entityKey: string
+): T[] {
+  return normalizeListTextareas(enrichLookupFields(records, entityKey), entityKey);
+}
+
+/** Normalize fields for API writes: strip lookup objects to keys, fix date formats. */
+export function cleanFieldsForApi(
+  fields: Record<string, unknown>,
+  entityKey: string
+): Record<string, unknown> {
+  const clean: Record<string, unknown> = { ...fields };
+  // Strip virtual / unknown keys before they hit the API. Sub-agent invents
+  // computed-only keys (e.g. `_netto`, `_bestellung_gesamtbetrag`) for the
+  // 'Berechnungen' display, and a leaky submit-backfill would otherwise send
+  // them to the Living-Apps backend which rejects with 'field does not exist'.
+  const known = FIELD_TYPES[entityKey];
+  if (known) {
+    for (const k of Object.keys(clean)) {
+      if (!(k in known)) delete clean[k];
+    }
+  }
+  for (const [k, v] of Object.entries(clean)) {
+    if (v && typeof v === 'object' && !Array.isArray(v) && 'key' in v) clean[k] = (v as any).key;
+    if (Array.isArray(v)) clean[k] = v.map((item: any) => item && typeof item === 'object' && 'key' in item ? item.key : item);
+  }
+  const types = FIELD_TYPES[entityKey];
+  if (types) {
+    for (const [k, ft] of Object.entries(types)) {
+      if (!(k in clean)) continue;
+      const val = clean[k];
+      // applookup fields: undefined → null (clear single reference)
+      if ((ft === 'applookup/select' || ft === 'applookup/choice') && val === undefined) { clean[k] = null; continue; }
+      // multipleapplookup fields: undefined/null → [] (clear multi reference)
+      if ((ft === 'multipleapplookup/select' || ft === 'multipleapplookup/choice') && (val === undefined || val === null)) { clean[k] = []; continue; }
+      // lookup fields: undefined → null (clear single lookup)
+      if ((ft.startsWith('lookup/')) && val === undefined) { clean[k] = null; continue; }
+      // multiplelookup fields: undefined/null → [] (clear multi lookup)
+      if ((ft.startsWith('multiplelookup/')) && (val === undefined || val === null)) { clean[k] = []; continue; }
+      // geo: the API refuses a point without `info`
+      if (ft === 'geo') { clean[k] = geoForWire(val); continue; }
+      if (typeof val !== 'string' || !val) continue;
+      if (ft === 'date/datetimeminute') clean[k] = val.slice(0, 16);
+      else if (ft === 'date/date') clean[k] = val.slice(0, 10);
+    }
+  }
+  return clean;
+}
+
+let _cachedUserProfile: Record<string, unknown> | null = null;
+
+export async function getUserProfile(): Promise<Record<string, unknown>> {
+  if (_cachedUserProfile) return _cachedUserProfile;
+  const raw = await callApi('GET', '/user');
+  const skip = new Set(['id', 'image', 'lang', 'gender', 'title', 'fax', 'menus', 'initials']);
+  const data: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(raw)) {
+    if (v != null && !skip.has(k)) data[k] = v;
+  }
+  _cachedUserProfile = data;
+  return data;
+}
+
+export interface HeaderProfile {
+  firstname: string;
+  surname: string;
+  email: string;
+  image: string | null;
+  company: string | null;
+}
+
+let _cachedHeaderProfile: HeaderProfile | null = null;
+
+export async function getHeaderProfile(): Promise<HeaderProfile> {
+  if (_cachedHeaderProfile) return _cachedHeaderProfile;
+  const raw = await callApi('GET', '/user');
+  _cachedHeaderProfile = {
+    firstname: raw.firstname ?? '',
+    surname: raw.surname ?? '',
+    email: raw.email ?? '',
+    image: raw.image ?? null,
+    company: raw.company ?? null,
+  };
+  return _cachedHeaderProfile;
+}
+
+export interface AppGroupInfo {
+  id: string;
+  name: string;
+  image: string | null;
+  createdat: string;
+  /** Resolved link: /objects/{id}/ if the dashboard exists, otherwise /gateway/apps/{firstAppId}?template=list_page */
+  href: string;
+}
+
+let _cachedAppGroups: AppGroupInfo[] | null = null;
+
+export async function getAppGroups(): Promise<AppGroupInfo[]> {
+  if (_cachedAppGroups) return _cachedAppGroups;
+  const raw = await callApi('GET', '/appgroups?with=apps');
+  const groups: AppGroupInfo[] = Object.values(raw)
+    .map((g: any) => {
+      const firstAppId = Object.keys(g.apps ?? {})[0] ?? g.id;
+      return {
+        id: g.id,
+        name: g.name,
+        image: g.image ?? null,
+        // API field is created_at (snake_case) — the old camelCase read
+        // left every group '', silently disabling the newest-first sort.
+        createdat: g.created_at ?? g.createdat ?? '',
+        href: `/gateway/apps/${firstAppId}?template=list_page`,
+        _firstAppId: firstAppId,
+      };
+    })
+    .sort((a, b) => b.createdat.localeCompare(a.createdat));
+
+  // Check which appgroups have a deployed dashboard via app params
+  const paramChecks = await Promise.allSettled(
+    groups.map(g => callApi('GET', `/apps/${(g as any)._firstAppId}/params/la_page_header_additional_url`, undefined, { silent: true }))
+  );
+  paramChecks.forEach((result, i) => {
+    if (result.status !== 'fulfilled' || !result.value) return;
+    const url = result.value.value;
+    if (typeof url === 'string' && url.length > 0) {
+      try { groups[i].href = new URL(url).pathname; } catch { groups[i].href = url; }
+    }
+  });
+
+  // Clean up internal helper property
+  groups.forEach(g => delete (g as any)._firstAppId);
+
+  _cachedAppGroups = groups;
+  return _cachedAppGroups;
+}
+
+export class LivingAppsService {
+  // --- MITARBEITER ---
+  static async getMitarbeiter(): Promise<Mitarbeiter[]> {
+    const data = await callApi('GET', `/apps/${APP_IDS.MITARBEITER}/records`);
+    const records = Object.entries(data).map(([id, rec]: [string, any]) => ({
+      record_id: id, ...rec,
+      createdat: rec.created_at ?? '', updatedat: rec.updated_at ?? null,
+    })) as Mitarbeiter[];
+    return hydrateRecords(records, 'mitarbeiter');
+  }
+  static async queryMitarbeiter(q: RecordQuery = {}): Promise<Mitarbeiter[]> {
+    const data = await callApi('GET', `/apps/${APP_IDS.MITARBEITER}/records${recordQueryString(q)}`, undefined, { signal: q.signal, silent: q.silent });
+    const records = Object.entries(data).map(([id, rec]: [string, any]) => ({
+      record_id: id, ...rec,
+      createdat: rec.created_at ?? '', updatedat: rec.updated_at ?? null,
+    })) as Mitarbeiter[];
+    return hydrateRecords(records, 'mitarbeiter');
+  }
+  static async countMitarbeiter(filter?: string, signal?: AbortSignal): Promise<number> {
+    const data = await callApi('GET', `/apps/${APP_IDS.MITARBEITER}/aggregate_records${recordQueryString({ filter })}${filter ? '&' : '?'}value=count()`, undefined, { signal, silent: true });
+    return parseAggregateCount(data);
+  }
+  static async getMitarbeiterEntry(id: string): Promise<Mitarbeiter | undefined> {
+    const data = await callApi('GET', `/apps/${APP_IDS.MITARBEITER}/records/${id}`);
+    const record = { record_id: data.id, ...data, createdat: data.created_at ?? '', updatedat: data.updated_at ?? null } as Mitarbeiter;
+    return hydrateRecords([record], 'mitarbeiter')[0];
+  }
+  static async createMitarbeiterEntry(fields: CreateMitarbeiter): Promise<MutationResult> {
+    const data = await callApi('POST', `/apps/${APP_IDS.MITARBEITER}/records`, { fields: cleanFieldsForApi(fields as any, 'mitarbeiter') });
+    return { ...data, record_id: data.id };
+  }
+  static async updateMitarbeiterEntry(id: string, fields: Partial<CreateMitarbeiter>): Promise<MutationResult> {
+    const data = await callApi('PATCH', `/apps/${APP_IDS.MITARBEITER}/records/${id}`, { fields: cleanFieldsForApi(fields as any, 'mitarbeiter') });
+    return { ...data, record_id: data.id };
+  }
+  static async deleteMitarbeiterEntry(id: string) {
+    const out = await callApi('DELETE', `/apps/${APP_IDS.MITARBEITER}/records/${id}`);
+    void import('@/lib/publicDoors').then(m => m.deleteDoorsAfterDelete('mitarbeiter', id)).catch(() => {});
+    return out;
+  }
+
+  // --- WOHNUNGEN ---
+  static async getWohnungen(): Promise<Wohnungen[]> {
+    const data = await callApi('GET', `/apps/${APP_IDS.WOHNUNGEN}/records`);
+    const records = Object.entries(data).map(([id, rec]: [string, any]) => ({
+      record_id: id, ...rec,
+      createdat: rec.created_at ?? '', updatedat: rec.updated_at ?? null,
+    })) as Wohnungen[];
+    return hydrateRecords(records, 'wohnungen');
+  }
+  static async queryWohnungen(q: RecordQuery = {}): Promise<Wohnungen[]> {
+    const data = await callApi('GET', `/apps/${APP_IDS.WOHNUNGEN}/records${recordQueryString(q)}`, undefined, { signal: q.signal, silent: q.silent });
+    const records = Object.entries(data).map(([id, rec]: [string, any]) => ({
+      record_id: id, ...rec,
+      createdat: rec.created_at ?? '', updatedat: rec.updated_at ?? null,
+    })) as Wohnungen[];
+    return hydrateRecords(records, 'wohnungen');
+  }
+  static async countWohnungen(filter?: string, signal?: AbortSignal): Promise<number> {
+    const data = await callApi('GET', `/apps/${APP_IDS.WOHNUNGEN}/aggregate_records${recordQueryString({ filter })}${filter ? '&' : '?'}value=count()`, undefined, { signal, silent: true });
+    return parseAggregateCount(data);
+  }
+  static async getWohnungenEntry(id: string): Promise<Wohnungen | undefined> {
+    const data = await callApi('GET', `/apps/${APP_IDS.WOHNUNGEN}/records/${id}`);
+    const record = { record_id: data.id, ...data, createdat: data.created_at ?? '', updatedat: data.updated_at ?? null } as Wohnungen;
+    return hydrateRecords([record], 'wohnungen')[0];
+  }
+  static async createWohnungenEntry(fields: CreateWohnungen): Promise<MutationResult> {
+    const data = await callApi('POST', `/apps/${APP_IDS.WOHNUNGEN}/records`, { fields: cleanFieldsForApi(fields as any, 'wohnungen') });
+    return { ...data, record_id: data.id };
+  }
+  static async updateWohnungenEntry(id: string, fields: Partial<CreateWohnungen>): Promise<MutationResult> {
+    const data = await callApi('PATCH', `/apps/${APP_IDS.WOHNUNGEN}/records/${id}`, { fields: cleanFieldsForApi(fields as any, 'wohnungen') });
+    return { ...data, record_id: data.id };
+  }
+  static async deleteWohnungenEntry(id: string) {
+    const out = await callApi('DELETE', `/apps/${APP_IDS.WOHNUNGEN}/records/${id}`);
+    void import('@/lib/publicDoors').then(m => m.deleteDoorsAfterDelete('wohnungen', id)).catch(() => {});
+    return out;
+  }
+
+  // --- GAESTE ---
+  static async getGaeste(): Promise<Gaeste[]> {
+    const data = await callApi('GET', `/apps/${APP_IDS.GAESTE}/records`);
+    const records = Object.entries(data).map(([id, rec]: [string, any]) => ({
+      record_id: id, ...rec,
+      createdat: rec.created_at ?? '', updatedat: rec.updated_at ?? null,
+    })) as Gaeste[];
+    return hydrateRecords(records, 'gaeste');
+  }
+  static async queryGaeste(q: RecordQuery = {}): Promise<Gaeste[]> {
+    const data = await callApi('GET', `/apps/${APP_IDS.GAESTE}/records${recordQueryString(q)}`, undefined, { signal: q.signal, silent: q.silent });
+    const records = Object.entries(data).map(([id, rec]: [string, any]) => ({
+      record_id: id, ...rec,
+      createdat: rec.created_at ?? '', updatedat: rec.updated_at ?? null,
+    })) as Gaeste[];
+    return hydrateRecords(records, 'gaeste');
+  }
+  static async countGaeste(filter?: string, signal?: AbortSignal): Promise<number> {
+    const data = await callApi('GET', `/apps/${APP_IDS.GAESTE}/aggregate_records${recordQueryString({ filter })}${filter ? '&' : '?'}value=count()`, undefined, { signal, silent: true });
+    return parseAggregateCount(data);
+  }
+  static async getGaesteEntry(id: string): Promise<Gaeste | undefined> {
+    const data = await callApi('GET', `/apps/${APP_IDS.GAESTE}/records/${id}`);
+    const record = { record_id: data.id, ...data, createdat: data.created_at ?? '', updatedat: data.updated_at ?? null } as Gaeste;
+    return hydrateRecords([record], 'gaeste')[0];
+  }
+  static async createGaesteEntry(fields: CreateGaeste): Promise<MutationResult> {
+    const data = await callApi('POST', `/apps/${APP_IDS.GAESTE}/records`, { fields: cleanFieldsForApi(fields as any, 'gaeste') });
+    return { ...data, record_id: data.id };
+  }
+  static async updateGaesteEntry(id: string, fields: Partial<CreateGaeste>): Promise<MutationResult> {
+    const data = await callApi('PATCH', `/apps/${APP_IDS.GAESTE}/records/${id}`, { fields: cleanFieldsForApi(fields as any, 'gaeste') });
+    return { ...data, record_id: data.id };
+  }
+  static async deleteGaesteEntry(id: string) {
+    const out = await callApi('DELETE', `/apps/${APP_IDS.GAESTE}/records/${id}`);
+    void import('@/lib/publicDoors').then(m => m.deleteDoorsAfterDelete('gaeste', id)).catch(() => {});
+    return out;
+  }
+
+  // --- BUCHUNGEN ---
+  static async getBuchungen(): Promise<Buchungen[]> {
+    const data = await callApi('GET', `/apps/${APP_IDS.BUCHUNGEN}/records`);
+    const records = Object.entries(data).map(([id, rec]: [string, any]) => ({
+      record_id: id, ...rec,
+      createdat: rec.created_at ?? '', updatedat: rec.updated_at ?? null,
+    })) as Buchungen[];
+    return hydrateRecords(records, 'buchungen');
+  }
+  static async queryBuchungen(q: RecordQuery = {}): Promise<Buchungen[]> {
+    const data = await callApi('GET', `/apps/${APP_IDS.BUCHUNGEN}/records${recordQueryString(q)}`, undefined, { signal: q.signal, silent: q.silent });
+    const records = Object.entries(data).map(([id, rec]: [string, any]) => ({
+      record_id: id, ...rec,
+      createdat: rec.created_at ?? '', updatedat: rec.updated_at ?? null,
+    })) as Buchungen[];
+    return hydrateRecords(records, 'buchungen');
+  }
+  static async countBuchungen(filter?: string, signal?: AbortSignal): Promise<number> {
+    const data = await callApi('GET', `/apps/${APP_IDS.BUCHUNGEN}/aggregate_records${recordQueryString({ filter })}${filter ? '&' : '?'}value=count()`, undefined, { signal, silent: true });
+    return parseAggregateCount(data);
+  }
+  static async getBuchungenEntry(id: string): Promise<Buchungen | undefined> {
+    const data = await callApi('GET', `/apps/${APP_IDS.BUCHUNGEN}/records/${id}`);
+    const record = { record_id: data.id, ...data, createdat: data.created_at ?? '', updatedat: data.updated_at ?? null } as Buchungen;
+    return hydrateRecords([record], 'buchungen')[0];
+  }
+  static async createBuchungenEntry(fields: CreateBuchungen): Promise<MutationResult> {
+    const data = await callApi('POST', `/apps/${APP_IDS.BUCHUNGEN}/records`, { fields: cleanFieldsForApi(fields as any, 'buchungen') });
+    return { ...data, record_id: data.id };
+  }
+  static async updateBuchungenEntry(id: string, fields: Partial<CreateBuchungen>): Promise<MutationResult> {
+    const data = await callApi('PATCH', `/apps/${APP_IDS.BUCHUNGEN}/records/${id}`, { fields: cleanFieldsForApi(fields as any, 'buchungen') });
+    return { ...data, record_id: data.id };
+  }
+  static async deleteBuchungenEntry(id: string) {
+    const out = await callApi('DELETE', `/apps/${APP_IDS.BUCHUNGEN}/records/${id}`);
+    void import('@/lib/publicDoors').then(m => m.deleteDoorsAfterDelete('buchungen', id)).catch(() => {});
+    return out;
+  }
+
+  // --- REINIGUNGEN ---
+  static async getReinigungen(): Promise<Reinigungen[]> {
+    const data = await callApi('GET', `/apps/${APP_IDS.REINIGUNGEN}/records`);
+    const records = Object.entries(data).map(([id, rec]: [string, any]) => ({
+      record_id: id, ...rec,
+      createdat: rec.created_at ?? '', updatedat: rec.updated_at ?? null,
+    })) as Reinigungen[];
+    return hydrateRecords(records, 'reinigungen');
+  }
+  static async queryReinigungen(q: RecordQuery = {}): Promise<Reinigungen[]> {
+    const data = await callApi('GET', `/apps/${APP_IDS.REINIGUNGEN}/records${recordQueryString(q)}`, undefined, { signal: q.signal, silent: q.silent });
+    const records = Object.entries(data).map(([id, rec]: [string, any]) => ({
+      record_id: id, ...rec,
+      createdat: rec.created_at ?? '', updatedat: rec.updated_at ?? null,
+    })) as Reinigungen[];
+    return hydrateRecords(records, 'reinigungen');
+  }
+  static async countReinigungen(filter?: string, signal?: AbortSignal): Promise<number> {
+    const data = await callApi('GET', `/apps/${APP_IDS.REINIGUNGEN}/aggregate_records${recordQueryString({ filter })}${filter ? '&' : '?'}value=count()`, undefined, { signal, silent: true });
+    return parseAggregateCount(data);
+  }
+  static async getReinigungenEntry(id: string): Promise<Reinigungen | undefined> {
+    const data = await callApi('GET', `/apps/${APP_IDS.REINIGUNGEN}/records/${id}`);
+    const record = { record_id: data.id, ...data, createdat: data.created_at ?? '', updatedat: data.updated_at ?? null } as Reinigungen;
+    return hydrateRecords([record], 'reinigungen')[0];
+  }
+  static async createReinigungenEntry(fields: CreateReinigungen): Promise<MutationResult> {
+    const data = await callApi('POST', `/apps/${APP_IDS.REINIGUNGEN}/records`, { fields: cleanFieldsForApi(fields as any, 'reinigungen') });
+    return { ...data, record_id: data.id };
+  }
+  static async updateReinigungenEntry(id: string, fields: Partial<CreateReinigungen>): Promise<MutationResult> {
+    const data = await callApi('PATCH', `/apps/${APP_IDS.REINIGUNGEN}/records/${id}`, { fields: cleanFieldsForApi(fields as any, 'reinigungen') });
+    return { ...data, record_id: data.id };
+  }
+  static async deleteReinigungenEntry(id: string) {
+    const out = await callApi('DELETE', `/apps/${APP_IDS.REINIGUNGEN}/records/${id}`);
+    void import('@/lib/publicDoors').then(m => m.deleteDoorsAfterDelete('reinigungen', id)).catch(() => {});
+    return out;
+  }
+
+}
+```
+
+## src/App.tsx
+```
+import '@/lib/sentry';
+import '@/lib/stale-bundle';
+import { Fragment, lazy, Suspense, useEffect, useState } from 'react';
+import { HashRouter, Routes, Route, useLocation } from 'react-router-dom';
+import { locale, onLocaleChange, syncProfileLocale, t } from '@/i18n';
+import { ErrorBoundary } from '@/components/ErrorBoundary';
+import { ErrorBusProvider } from '@/components/ErrorBus';
+import { IntentPolicyLoader } from '@/components/IntentPolicyLoader';
+// Lazy: the dashboard's chrome and pages load only when a dashboard route is
+// opened. A visitor on #/public/:slug paid for all of it (header, drawer,
+// overview, admin pages — 1068 KB main chunk, 3,8 s on a slow phone; P-2,
+// 03.11.2026) although the public page needs none of it.
+const Layout = lazy(() => import('@/components/Layout').then(m => ({ default: m.Layout })));
+const DashboardReady = lazy(() => import('@/pages/DashboardReady'));
+const PublicPagesAdmin = lazy(() => import('@/pages/PublicPagesAdmin'));
+const PublicPageFields = lazy(() => import('@/pages/PublicPageFields'));
+const IntentFields = lazy(() => import('@/pages/IntentFields'));
+const IntentsAdmin = lazy(() => import('@/pages/IntentsAdmin'));
+const AppMap = lazy(() => import('@/pages/AppMap'));
+// <custom:imports>
+// </custom:imports>
+
+// Lazy: public pages live outside <Layout> and only load on /#/public/:slug —
+// dashboard users never pay for them, anonymous visitors skip the dashboard.
+const PublicPage = lazy(() => import('@/pages/public/PublicPage'));
+
+function RouteNotFound() {
+  const { pathname } = useLocation();
+  return (
+    <div className="max-w-xl mx-auto mt-16 rounded-[27px] bg-card shadow-lg p-8 space-y-3" role="alert">
+      <h1 className="text-xl font-semibold tracking-tight">{t('nf_title')}</h1>
+      <p className="text-sm text-muted-foreground break-all">{t('nf_message', { path: pathname })}</p>
+      <a href="#/" className="inline-flex text-sm font-medium text-primary hover:underline">{t('nf_back')}</a>
+    </div>
+  );
+}
+
+// Language switch = full remount below the router: every t()/label lookup
+// re-evaluates, the la-* widgets re-read <html lang>. Sits inside HashRouter
+// so the current route survives (it re-reads the URL hash).
+function LocaleGate({ children }: { children: React.ReactNode }) {
+  // The i18n layer notifies for locale CHANGES and for catalog/overlay
+  // ARRIVALS (same locale, new data). `setCurrent(locale)` bailed out on
+  // the arrivals — when locales/pages.json lost the race against the first
+  // paint, the page stayed frozen in the build language until the next
+  // locale switch. A generation counter accepts every notification; the
+  // key must include it because `children` is the same element object on
+  // every gate render (React would bail out without the remount).
+  const [gen, setGen] = useState(0);
+  useEffect(() => onLocaleChange(() => setGen((g) => g + 1)), []);
+  // Adopt the LA profile language (SSOT) — but never on public routes,
+  // where the visitor's browser language governs (initPublicLocale).
+  useEffect(() => {
+    if (!window.location.hash.startsWith('#/public')) void syncProfileLocale();
+  }, []);
+  return <Fragment key={`${locale}:${gen}`}>{children}</Fragment>;
+}
+
+const APPGROUP_ID = '6b0d42b76058d38ee42e9ad2';
+
+// The assistant (chat + Werkzeuge + code viewer) is platform chrome:
+// <la-klar-assistant>, loaded via /actions-agent/embed/embed.js (appended
+// dynamically in index.html). Own shadow DOM, own styling. Mounted OUTSIDE
+// LocaleGate on purpose — its keyed remounts (locale switch, catalog
+// arrival) must not tear the element down mid-chat; the element follows
+// <html lang> itself. Hidden on anonymous public routes; its 401 guard is
+// the backstop, not the mechanism.
+function AssistantMount() {
+  const location = useLocation();
+  if (location.pathname.startsWith('/public')) return null;
+  return <la-klar-assistant appgroup-id={APPGROUP_ID} />;
+}
+
+export default function App() {
+  return (
+    <ErrorBoundary>
+      <ErrorBusProvider>
+        <HashRouter>
+            <AssistantMount />
+            <IntentPolicyLoader />
+            <LocaleGate>
+            <Routes>
+              <Route path="public/:slug" element={<Suspense fallback={null}><PublicPage /></Suspense>} />
+              {/* Routes WITHOUT the dashboard chrome (a beamer view, a kiosk page, a print
+                  sheet): header, drawer and assistant stay away, the route still runs inside
+                  the app (locale, error boundary, Sentry). Wired by
+                  `node scripts/wire-intent.mjs --bare`, kept across updates (S-2). */}
+              {/* <custom:bare-routes> */}
+              {/* </custom:bare-routes> */}
+              <Route element={<Suspense fallback={null}><Layout /></Suspense>}>
+                <Route index element={<DashboardReady />} />
+                <Route path="verwaltung/ablaeufe" element={<IntentsAdmin />} />
+                <Route path="verwaltung/anwendung" element={<AppMap />} />
+                <Route path="verwaltung/ablaeufe/:slug/felder" element={<IntentFields />} />
+                <Route path="verwaltung/oeffentliche-seiten" element={<PublicPagesAdmin />} />
+                <Route path="verwaltung/oeffentliche-seiten/:slug/felder" element={<PublicPageFields />} />
+                {/* <custom:routes> */}
+                {/* </custom:routes> */}
+                {/* An unknown hash (a bookmark from before a rebuild renamed the
+                    flows, a mistyped link) must not be a blank page. */}
+                <Route path="*" element={<RouteNotFound />} />
+              </Route>
+            </Routes>
+            </LocaleGate>
+        </HashRouter>
+      </ErrorBusProvider>
+    </ErrorBoundary>
+  );
+}
+
+```

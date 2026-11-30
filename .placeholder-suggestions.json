@@ -1,0 +1,44 @@
+{
+  "MitarbeiterDialog.tsx": {
+    "vorname": "z. B. Anna",
+    "nachname": "z. B. Müller",
+    "email": "z. B. anna.mueller@seeblick.de"
+  },
+  "WohnungenDialog.tsx": {
+    "name": "z. B. Seeblick Süd",
+    "beschreibung": "Was zeichnet die Wohnung aus?",
+    "stockwerk": "z. B. 2",
+    "schlafplaetze": "z. B. 4",
+    "quadratmeter": "z. B. 55",
+    "grundpreis_nacht": "z. B. 120",
+    "endreinigung_preis": "z. B. 60"
+  },
+  "GaesteDialog.tsx": {
+    "vorname": "z. B. Anna",
+    "nachname": "z. B. Müller",
+    "email": "z. B. anna.mueller@beispiel.de",
+    "strasse": "z. B. Seestraße",
+    "hausnummer": "z. B. 12a",
+    "plz": "z. B. 88131",
+    "ort": "z. B. Lindau",
+    "land": "z. B. Deutschland",
+    "notizen": "Wünsche oder Hinweise zum Gast"
+  },
+  "BuchungenDialog.tsx": {
+    "buchungsnummer": "z. B. BU-2026-001",
+    "wohnung": "Welche Wohnung?",
+    "gast": "Welcher Gast?",
+    "anreise": "Wann reist der Gast an?",
+    "abreise": "Wann reist der Gast ab?",
+    "anzahl_personen": "z. B. 2",
+    "gesamtpreis": "z. B. 640",
+    "notizen": "Besondere Wünsche oder Hinweise"
+  },
+  "ReinigungenDialog.tsx": {
+    "wohnung": "Welche Wohnung?",
+    "buchung": "Welche Buchung?",
+    "datum": "Wann wird gereinigt?",
+    "reinigungskraft": "Wer reinigt?",
+    "bemerkungen": "Besonderheiten zur Reinigung"
+  }
+}
