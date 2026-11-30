@@ -37,6 +37,11 @@ export type MessageFieldKey<E extends EntityKey> = E extends keyof MessageFields
 
 export const REQUIRED_MESSAGES: { [E in EntityKey]?: Partial<Record<MessageFieldKey<E>, string>> } = {
   // <custom:messages>
+  mitarbeiter: { vorname: "Bitte den Vornamen eingeben.", nachname: "Bitte den Nachnamen eingeben.", rolle: "Bitte die Rolle wählen.", status: "Bitte den Status wählen." },
+  wohnungen: { name: "Bitte den Namen der Wohnung eingeben.", schlafplaetze: "Bitte die Anzahl der Schlafplätze eingeben.", grundpreis_nacht: "Bitte den Preis pro Nacht eingeben.", status: "Bitte den Status wählen." },
+  gaeste: { vorname: "Bitte den Vornamen eingeben.", nachname: "Bitte den Nachnamen eingeben.", email: "Bitte die E-Mail-Adresse eingeben." },
+  buchungen: { wohnung: "Bitte eine Wohnung auswählen.", gast: "Bitte einen Gast auswählen.", anreise: "Bitte das Anreisedatum wählen.", abreise: "Bitte das Abreisedatum wählen.", anzahl_personen: "Bitte die Anzahl der Personen eingeben.", status: "Bitte den Status wählen." },
+  reinigungen: { wohnung: "Bitte eine Wohnung auswählen.", buchung: "Bitte eine Buchung auswählen.", datum: "Bitte das Reinigungsdatum wählen.", reinigungskraft: "Bitte eine Reinigungskraft auswählen.", status: "Bitte den Status wählen." },
   // </custom:messages>
 };
 

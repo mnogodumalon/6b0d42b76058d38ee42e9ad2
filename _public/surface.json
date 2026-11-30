@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "pages": [
+    {
+      "slug": "buchungsanfrage",
+      "component": "Buchungsanfrage",
+      "title": "Buchungsanfrage",
+      "endpoints": [
+        {
+          "entity": "wohnungen",
+          "op": "list",
+          "fields": [
+            "name",
+            "beschreibung",
+            "schlafplaetze",
+            "quadratmeter",
+            "grundpreis_nacht",
+            "endreinigung_preis",
+            "ausstattung",
+            "foto"
+          ],
+          "scope": "r.v_status == 'verfuegbar'",
+          "scope_description": "zeigt nur Wohnungen mit Status verfügbar",
+          "max_records": 100
+        },
+        {
+          "entity": "buchungen",
+          "op": "list",
+          "fields": [
+            "wohnung",
+            "anreise",
+            "abreise",
+            "status"
+          ],
+          "scope": "r.v_status != 'storniert' and r.v_abreise >= today()",
+          "scope_description": "zeigt nur nicht stornierte Buchungen, die heute oder später enden (ohne Gästedaten)",
+          "max_records": 500
+        },
+        {
+          "entity": "buchungen",
+          "op": "create",
+          "fields": [
+            "wohnung",
+            "gast",
+            "anreise",
+            "abreise",
+            "anzahl_personen",
+            "notizen"
+          ],
+          "preset_fields": {
+            "status": "anfrage"
+          }
+        },
+        {
+          "entity": "gaeste",
+          "op": "create",
+          "fields": [
+            "vorname",
+            "nachname",
+            "email",
+            "telefon",
+            "strasse",
+            "hausnummer",
+            "plz",
+            "ort",
+            "land"
+          ]
+        }
+      ]
+    }
+  ]
+}

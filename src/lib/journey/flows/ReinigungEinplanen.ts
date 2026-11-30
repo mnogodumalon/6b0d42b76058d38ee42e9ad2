@@ -138,8 +138,7 @@ export function useReinigungEinplanenFlow(options: ReinigungEinplanenFlowOptions
     })),
     reinigungskraft: useRecordSearch(servicePort, 'mitarbeiter', withPickPolicy('reinigungskraft', {
       searchFields: ["vorname", "nachname"] as never,
-      filter: "r.v_rolle == 'reinigung' and r.v_status == 'aktiv'",
-      where: (r: JourneyRecord) => ((fieldLookup(r, "rolle")?.key ?? null) === "reinigung" && (fieldLookup(r, "status")?.key ?? null) === "aktiv") && (options.where?.reinigungskraft?.(r) ?? true),
+      where: options.where?.reinigungskraft,
       toItem: options.items?.reinigungskraft as never,
       claim: 'reinigungen.reinigungskraft',
     })),
